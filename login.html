@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | MediCare HMS</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --primary: #0D7377;
+      --accent: #14BDAC;
+      --bg: #F5F9FA;
+      --dark: #0A1628;
+      --danger: #E63946;
+      --muted: #6b7a90;
+      --white: #fff;
+      --radius: 28px;
+      --shadow: 0 24px 70px rgba(10,22,40,.16);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .visual {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(20,189,172,.28), transparent 35%),
+        linear-gradient(135deg, #0A1628, #0D7377);
+      color: white;
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.06);
+      right: -120px;
+      bottom: -120px;
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Syne", sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: white;
+      text-decoration: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo i {
+      color: var(--accent);
+      animation: pulse 1.5s infinite;
+    }
+
+    .visual-content {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+    }
+
+    .visual h1 {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      line-height: .95;
+      letter-spacing: -3px;
+      margin-bottom: 22px;
+    }
+
+    .visual p {
+      color: rgba(255,255,255,.74);
+      line-height: 1.8;
+      font-size: 1.05rem;
+    }
+
+    .medical-svg {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 35px;
+      filter: drop-shadow(0 30px 50px rgba(0,0,0,.25));
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .form-side {
+      padding: 44px 8%;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .back {
+      position: absolute;
+      top: 28px;
+      left: 8%;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 520px;
+      background: white;
+      border-radius: var(--radius);
+      padding: 34px;
+      box-shadow: var(--shadow);
+      animation: pageIn .55s ease both;
+    }
+
+    .auth-card h2 {
+      font-family: "Syne", sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .auth-card > p {
+      color: var(--muted);
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    .toggle {
+      background: #eef7f7;
+      padding: 6px;
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 24px;
+    }
+
+    .toggle button,
+    .role-toggle button {
+      border: 0;
+      padding: 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: .3s;
+    }
+
+    .toggle button.active,
+    .role-toggle button.active {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      box-shadow: 0 10px 24px rgba(13,115,119,.22);
+    }
+
+    .role-toggle {
+      background: #eef7f7;
+      padding: 6px;
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-bottom: 18px;
+    }
+
+    .form {
+      display: none;
+      animation: slideForm .35s ease both;
+    }
+
+    .form.active {
+      display: block;
+    }
+
+    .field {
+      position: relative;
+      margin-bottom: 17px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      border: 1px solid #d9e8e8;
+      background: #f9fcfc;
+      border-radius: 18px;
+      padding: 20px 48px 10px 18px;
+      font: inherit;
+      font-weight: 700;
+      outline: none;
+      transition: .3s;
+    }
+
+    .field label {
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      color: var(--muted);
+      font-size: .95rem;
+      pointer-events: none;
+      transition: .25s;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 5px rgba(20,189,172,.12);
+    }
+
+    .field input:focus + label,
+    .field input:not(:placeholder-shown) + label,
+    .field select:focus + label {
+      top: 6px;
+      font-size: .72rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .field i {
+      position: absolute;
+      right: 17px;
+      top: 17px;
+      color: var(--primary);
+    }
+
+    .extras {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .9rem;
+      margin-bottom: 20px;
+      color: var(--muted);
+    }
+
+    .extras a {
+      color: var(--primary);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 22px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 14px 30px rgba(13,115,119,.28);
+      transition: .3s;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .btn.loading {
+      opacity: .85;
+      pointer-events: none;
+    }
+
+    .error {
+      background: rgba(230,57,70,.1);
+      color: var(--danger);
+      padding: 12px 14px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+      animation: shake .35s ease;
+    }
+
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: white;
+      padding: 16px 20px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transform: translateX(130%);
+      transition: .35s;
+      z-index: 20;
+      font-weight: 800;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast i {
+      color: var(--accent);
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideForm {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    @keyframes pulse {
+      50% { transform: scale(1.15); }
+    }
+
+    @keyframes float {
+      50% { transform: translateY(-16px); }
+    }
+
+    @media (max-width: 920px) {
+      body {
+        grid-template-columns: 1fr;
+      }
+
+      .visual {
+        min-height: 420px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .visual, .form-side {
+        padding: 30px 5%;
+      }
+
+      .auth-card {
+        padding: 24px;
+      }
+
+      .role-toggle {
+        grid-template-columns: 1fr;
+        border-radius: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section class="visual">
+    <a href="index.html" class="logo">
+      <i data-lucide="activity"></i>
+      MediCare HMS
+    </a>
+
+    <div class="visual-content">
+      <h1>Smart Care Starts Here</h1>
+      <p>
+        Login as patient or admin, manage appointments, check records, view bills,
+        and experience a premium hospital management platform.
+      </p>
+
+      <svg class="medical-svg" viewBox="0 0 560 360" fill="none">
+        <rect x="80" y="55" width="400" height="255" rx="34" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.22)" />
+        <circle cx="190" cy="150" r="58" fill="#14BDAC" opacity=".9"/>
+        <path d="M190 115v70M155 150h70" stroke="white" stroke-width="18" stroke-linecap="round"/>
+        <path d="M285 140h110M285 180h150M285 220h95" stroke="white" stroke-opacity=".65" stroke-width="16" stroke-linecap="round"/>
+        <path d="M100 290 C155 235 205 345 260 290 S365 235 460 290" stroke="#14BDAC" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="form-side">
+    <a class="back" href="index.html">
+      <i data-lucide="arrow-left"></i>
+      Back Home
+    </a>
+
+    <div class="auth-card">
+      <h2 id="title">Welcome Back</h2>
+      <p id="subtitle">Login to access your healthcare dashboard.</p>
+
+      <div class="toggle">
+        <button id="loginTab" class="active">Login</button>
+        <button id="registerTab">Register</button>
+      </div>
+
+      <div id="errorBox" class="error"></div>
+
+      <form id="loginForm" class="form active">
+        <div class="role-toggle">
+          <button type="button" class="role active" data-role="Patient">Patient</button>
+          <button type="button" class="role" data-role="Doctor">Doctor</button>
+          <button type="button" class="role" data-role="Admin">Admin</button>
+        </div>
+
+        <div class="field">
+          <input type="email" id="loginEmail" placeholder=" " required />
+          <label>Email Address</label>
+          <i data-lucide="mail"></i>
+        </div>
+
+        <div class="field">
+          <input type="password" id="loginPassword" placeholder=" " required />
+          <label>Password</label>
+          <i data-lucide="lock"></i>
+        </div>
+
+        <div class="extras">
+          <label><input type="checkbox"> Remember me</label>
+          <a href="#">Forgot Password?</a>
+        </div>
+
+        <button class="btn" type="submit">Sign In</button>
+      </form>
+
+      <form id="registerForm" class="form">
+        <div class="role-toggle">
+          <button type="button" class="reg-role active" data-role="Patient">Patient</button>
+          <button type="button" class="reg-role" data-role="Doctor">Doctor</button>
+          <button type="button" class="reg-role" data-role="Admin">Admin</button>
+        </div>
+
+        <div class="field">
+          <input type="text" id="name" placeholder=" " required />
+          <label>Full Name</label>
+          <i data-lucide="user"></i>
+        </div>
+
+        <div class="field">
+          <input type="email" id="email" placeholder=" " required />
+          <label>Email Address</label>
+          <i data-lucide="mail"></i>
+        </div>
+
+        <div class="field">
+          <input type="tel" id="phone" placeholder=" " required />
+          <label>Phone Number</label>
+          <i data-lucide="phone"></i>
+        </div>
+
+        <div class="field">
+          <input type="date" id="dob" placeholder=" " />
+          <label>Date of Birth</label>
+          <i data-lucide="calendar"></i>
+        </div>
+
+        <div class="field">
+          <select id="gender">
+            <option value="">Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+          <label>Gender</label>
+          <i data-lucide="users"></i>
+        </div>
+
+        <div class="field">
+          <select id="bloodGroup">
+            <option value="">Select Blood Group</option>
+            <option>O+</option>
+            <option>A+</option>
+            <option>B+</option>
+            <option>AB+</option>
+            <option>O-</option>
+            <option>A-</option>
+            <option>B-</option>
+            <option>AB-</option>
+          </select>
+          <label>Blood Group</label>
+          <i data-lucide="droplet"></i>
+        </div>
+
+        <div class="field">
+          <input type="text" id="address" placeholder=" " />
+          <label>Address</label>
+          <i data-lucide="map-pin"></i>
+        </div>
+
+        <div class="field">
+          <input type="password" id="password" placeholder=" " required />
+          <label>Password</label>
+          <i data-lucide="lock"></i>
+        </div>
+
+        <button class="btn" type="submit">Create Account</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="toast" id="toast">
+    <i data-lucide="check-circle"></i>
+    <span id="toastText">Success</span>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const API = "http://localhost:5000/api";
+
+    const loginTab = document.getElementById("loginTab");
+    const registerTab = document.getElementById("registerTab");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+    const errorBox = document.getElementById("errorBox");
+    const toast = document.getElementById("toast");
+    const toastText = document.getElementById("toastText");
+
+    let selectedRole = "Patient";
+    let selectedRegisterRole = "Patient";
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add("show");
+
+      setTimeout(() => {
+        errorBox.classList.remove("show");
+      }, 3200);
+    }
+
+    function showToast(message) {
+      toastText.textContent = message;
+      toast.classList.add("show");
+
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2500);
+    }
+
+    loginTab.addEventListener("click", () => {
+      loginTab.classList.add("active");
+      registerTab.classList.remove("active");
+      loginForm.classList.add("active");
+      registerForm.classList.remove("active");
+      title.textContent = "Welcome Back";
+      subtitle.textContent = "Login to access your healthcare dashboard.";
+      errorBox.classList.remove("show");
+    });
+
+    registerTab.addEventListener("click", () => {
+      registerTab.classList.add("active");
+      loginTab.classList.remove("active");
+      registerForm.classList.add("active");
+      loginForm.classList.remove("active");
+      title.textContent = "Create Account";
+      subtitle.textContent = "Register as a patient and start managing your healthcare.";
+      errorBox.classList.remove("show");
+    });
+
+    document.querySelectorAll(".role").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".role").forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+        selectedRole = button.dataset.role;
+      });
+    });
+
+    document.querySelectorAll(".reg-role").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".reg-role").forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+        selectedRegisterRole = button.dataset.role;
+      });
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const button = loginForm.querySelector(".btn");
+      button.classList.add("loading");
+      button.textContent = "Signing in...";
+
+      try {
+        if (selectedRole === "Doctor") {
+          showToast("Doctor dashboard demo opening");
+          localStorage.setItem("hmsUser", JSON.stringify({
+            id: 201,
+            name: "Dr. Arjun Patel",
+            role: "Doctor"
+          }));
+          setTimeout(() => window.location.href = "doctor-dashboard.html", 900);
+          return;
+        }
+
+        const response = await fetch(`${API}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value,
+            password: document.getElementById("loginPassword").value,
+            role: selectedRole
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Login failed");
+        }
+
+        localStorage.setItem("hmsToken", result.token);
+        localStorage.setItem("hmsUser", JSON.stringify(result.user));
+
+        showToast("Login successful");
+
+        setTimeout(() => {
+          if (result.user.role === "Admin") {
+            window.location.href = "admin.html";
+          } else {
+            window.location.href = "patient-dashboard.html";
+          }
+        }, 900);
+
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        button.classList.remove("loading");
+        button.textContent = "Sign In";
+      }
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (selectedRegisterRole !== "Patient") {
+        showError("Only patient registration is enabled from this page. Admin and doctor accounts are managed by admin.");
+        return;
+      }
+
+      const button = registerForm.querySelector(".btn");
+      button.classList.add("loading");
+      button.textContent = "Creating account...";
+
+      try {
+        const response = await fetch(`${API}/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            phone: document.getElementById("phone").value,
+            dateOfBirth: document.getElementById("dob").value,
+            gender: document.getElementById("gender").value,
+            bloodGroup: document.getElementById("bloodGroup").value,
+            address: document.getElementById("address").value,
+            password: document.getElementById("password").value
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Registration failed");
+        }
+
+        showToast("Registration successful. Please login.");
+        loginTab.click();
+
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        button.classList.remove("loading");
+        button.textContent = "Create Account";
+      }
+    });
+  </script>
+</body>
+</html>

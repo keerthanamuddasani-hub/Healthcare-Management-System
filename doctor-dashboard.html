@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Dashboard | MediCare HMS</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary:#0D7377;
+      --accent:#14BDAC;
+      --bg:#F5F9FA;
+      --dark:#0A1628;
+      --danger:#E63946;
+      --muted:#6b7a90;
+      --white:#fff;
+      --shadow:0 18px 45px rgba(10,22,40,.08);
+      --radius:26px;
+    }
+
+    * {
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body {
+      font-family:"Plus Jakarta Sans",sans-serif;
+      background:var(--bg);
+      color:var(--dark);
+      display:grid;
+      grid-template-columns:280px 1fr;
+      min-height:100vh;
+    }
+
+    .sidebar {
+      background:linear-gradient(180deg,var(--dark),var(--primary));
+      color:white;
+      padding:28px;
+      height:100vh;
+      position:sticky;
+      top:0;
+      overflow:auto;
+    }
+
+    .logo {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-family:"Syne",sans-serif;
+      font-size:1.4rem;
+      font-weight:800;
+      margin-bottom:34px;
+    }
+
+    .logo i {
+      color:var(--accent);
+      animation:pulse 1.5s infinite;
+    }
+
+    .profile {
+      text-align:center;
+      background:rgba(255,255,255,.08);
+      padding:24px;
+      border-radius:24px;
+      backdrop-filter:blur(20px);
+      margin-bottom:28px;
+    }
+
+    .avatar {
+      width:86px;
+      height:86px;
+      border-radius:50%;
+      background:linear-gradient(135deg,var(--accent),var(--primary));
+      display:grid;
+      place-items:center;
+      font-size:2rem;
+      font-weight:900;
+      margin:0 auto 14px;
+    }
+
+    .badge {
+      display:inline-flex;
+      padding:7px 12px;
+      border-radius:999px;
+      background:rgba(20,189,172,.14);
+      color:var(--primary);
+      font-weight:900;
+      font-size:.78rem;
+    }
+
+    .profile .badge {
+      background:rgba(255,255,255,.14);
+      color:white;
+      margin-top:10px;
+    }
+
+    .nav a {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:14px 16px;
+      border-radius:16px;
+      color:rgba(255,255,255,.78);
+      text-decoration:none;
+      font-weight:800;
+      margin-bottom:8px;
+      transition:.3s;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background:rgba(255,255,255,.12);
+      color:white;
+      transform:translateX(4px);
+    }
+
+    .main {
+      padding:30px;
+    }
+
+    .topbar {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:24px;
+    }
+
+    .topbar h1 {
+      font-family:"Syne",sans-serif;
+      font-size:2.35rem;
+      letter-spacing:-1px;
+    }
+
+    .logout {
+      border:0;
+      background:white;
+      color:var(--danger);
+      padding:12px 18px;
+      border-radius:999px;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+    }
+
+    .welcome {
+      background:
+        radial-gradient(circle at top right,rgba(20,189,172,.32),transparent 35%),
+        linear-gradient(135deg,var(--dark),var(--primary));
+      color:white;
+      padding:32px;
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      margin-bottom:24px;
+      animation:pageIn .5s ease both;
+    }
+
+    .welcome h2 {
+      font-family:"Syne",sans-serif;
+      font-size:2rem;
+      margin-bottom:8px;
+    }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:18px;
+      margin-bottom:24px;
+    }
+
+    .card {
+      background:white;
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow:var(--shadow);
+      animation:fadeUp .55s ease both;
+      transition:.3s;
+    }
+
+    .card:hover {
+      transform:translateY(-5px);
+    }
+
+    .stat {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .stat i {
+      color:var(--primary);
+      background:rgba(20,189,172,.12);
+      padding:12px;
+      width:48px;
+      height:48px;
+      border-radius:18px;
+    }
+
+    .stat p {
+      color:var(--muted);
+      font-weight:800;
+    }
+
+    .stat h3 {
+      font-size:2rem;
+      color:var(--primary);
+      margin-top:12px;
+    }
+
+    .layout {
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:24px;
+      align-items:start;
+    }
+
+    .section-title {
+      font-family:"Syne",sans-serif;
+      font-size:1.5rem;
+      margin-bottom:18px;
+    }
+
+    .schedule-item,
+    .queue-item {
+      border:1px solid #e2eeee;
+      border-radius:18px;
+      padding:16px;
+      margin-bottom:12px;
+      transition:.3s;
+    }
+
+    .schedule-item:hover,
+    .queue-item:hover {
+      border-left:5px solid var(--accent);
+      transform:translateY(-3px);
+    }
+
+    .schedule-time {
+      color:var(--primary);
+      font-weight:900;
+      margin-bottom:6px;
+    }
+
+    .queue-head {
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+
+    .btn {
+      border:0;
+      border-radius:999px;
+      padding:12px 16px;
+      font-weight:900;
+      cursor:pointer;
+      transition:.3s;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+
+    .btn-primary {
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:white;
+      box-shadow:0 14px 30px rgba(13,115,119,.22);
+    }
+
+    .btn-soft {
+      background:rgba(20,189,172,.12);
+      color:var(--primary);
+    }
+
+    .btn-danger {
+      background:rgba(230,57,70,.12);
+      color:var(--danger);
+    }
+
+    .btn:hover {
+      transform:translateY(-2px);
+    }
+
+    .actions {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    th,td {
+      text-align:left;
+      padding:14px;
+      border-bottom:1px solid #edf3f3;
+      font-size:.92rem;
+    }
+
+    th {
+      color:var(--muted);
+      font-weight:900;
+    }
+
+    .chart-wrap {
+      height:340px;
+    }
+
+    .modal-backdrop {
+      position:fixed;
+      inset:0;
+      background:rgba(10,22,40,.45);
+      backdrop-filter:blur(10px);
+      display:none;
+      place-items:end center;
+      z-index:50;
+    }
+
+    .modal-backdrop.show {
+      display:grid;
+    }
+
+    .modal {
+      background:white;
+      width:min(560px,94%);
+      border-radius:28px 28px 0 0;
+      padding:28px;
+      box-shadow:var(--shadow);
+      animation:slideUp .35s ease both;
+    }
+
+    .field {
+      margin-bottom:14px;
+    }
+
+    .field label {
+      display:block;
+      margin-bottom:8px;
+      font-weight:900;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width:100%;
+      border:1px solid #dceaea;
+      border-radius:16px;
+      padding:14px;
+      font:inherit;
+      outline:none;
+      background:#fbfefe;
+      transition:.3s;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color:var(--accent);
+      box-shadow:0 0 0 5px rgba(20,189,172,.12);
+    }
+
+    .toast {
+      position:fixed;
+      top:24px;
+      right:24px;
+      background:white;
+      border-radius:18px;
+      padding:16px 20px;
+      box-shadow:var(--shadow);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-weight:900;
+      transform:translateX(130%);
+      transition:.35s;
+      z-index:80;
+    }
+
+    .toast.show {
+      transform:translateX(0);
+    }
+
+    .toast i {
+      color:var(--accent);
+    }
+
+    .dot {
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:var(--accent);
+      display:inline-block;
+      animation:pulseDot 1.4s infinite;
+      margin-right:6px;
+    }
+
+    @keyframes pageIn {
+      from { opacity:0; transform:translateY(20px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(25px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+
+    @keyframes pulse {
+      50% { transform:scale(1.14); }
+    }
+
+    @keyframes pulseDot {
+      0% { box-shadow:0 0 0 0 rgba(20,189,172,.55); }
+      70% { box-shadow:0 0 0 10px rgba(20,189,172,0); }
+      100% { box-shadow:0 0 0 0 rgba(20,189,172,0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(100%); }
+      to { opacity:1; transform:translateY(0); }
+    }
+
+    @media(max-width:1050px) {
+      body { grid-template-columns:1fr; }
+      .sidebar {
+        position:relative;
+        height:auto;
+      }
+      .stats {
+        grid-template-columns:repeat(2,1fr);
+      }
+      .layout {
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media(max-width:620px) {
+      .main { padding:18px; }
+      .stats { grid-template-columns:1fr; }
+      .topbar { flex-direction:column; align-items:flex-start; gap:12px; }
+      .queue-head { flex-direction:column; }
+    }
+  </style>
+</head>
+
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <i data-lucide="activity"></i>
+      MediCare HMS
+    </div>
+
+    <div class="profile">
+      <div class="avatar">D</div>
+      <h3 id="doctorName">Dr. Arjun Patel</h3>
+      <span class="badge" id="doctorSpec">Cardiology</span>
+    </div>
+
+    <nav class="nav">
+      <a href="#" class="active"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+      <a href="#schedule"><i data-lucide="calendar-days"></i> Schedule</a>
+      <a href="#queue"><i data-lucide="users"></i> Patient Queue</a>
+      <a href="#patients"><i data-lucide="table"></i> My Patients</a>
+      <a href="#analytics"><i data-lucide="line-chart"></i> Analytics</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Doctor Dashboard</h1>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <section class="welcome">
+      <h2 id="welcomeText">Good day, Doctor</h2>
+      <p><span class="dot"></span>You are available for consultations today. Manage queue, prescriptions, records, and lab requests.</p>
+    </section>
+
+    <section class="stats">
+      <div class="card stat">
+        <div>
+          <p>Total Patients Seen</p>
+          <h3 id="seenCount">0</h3>
+        </div>
+        <i data-lucide="users-round"></i>
+      </div>
+
+      <div class="card stat">
+        <div>
+          <p>Appointments Today</p>
+          <h3 id="todayCount">0</h3>
+        </div>
+        <i data-lucide="calendar-clock"></i>
+      </div>
+
+      <div class="card stat">
+        <div>
+          <p>Pending Reports</p>
+          <h3 id="pendingCount">3</h3>
+        </div>
+        <i data-lucide="flask-conical"></i>
+      </div>
+
+      <div class="card stat">
+        <div>
+          <p>Rating</p>
+          <h3>4.9</h3>
+        </div>
+        <i data-lucide="star"></i>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card" id="schedule">
+        <h2 class="section-title">Today's Schedule</h2>
+        <div id="scheduleList"></div>
+      </section>
+
+      <section class="card" id="queue">
+        <h2 class="section-title">Patient Queue</h2>
+        <div id="queueList"></div>
+      </section>
+    </div>
+
+    <section class="card" id="patients" style="margin-top:24px;">
+      <h2 class="section-title">My Patients</h2>
+      <div style="overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Phone</th>
+              <th>Blood Group</th>
+              <th>Last Visit</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="patientsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="analytics" style="margin-top:24px;">
+      <h2 class="section-title">Patient Volume — Last 30 Days</h2>
+      <div class="chart-wrap">
+        <canvas id="patientChart"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2 class="section-title" id="modalTitle">Modal</h2>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <i data-lucide="check-circle"></i>
+    <span id="toastText">Success</span>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const API = "http://localhost:5000/api";
+    const token = localStorage.getItem("hmsToken");
+    const user = JSON.parse(localStorage.getItem("hmsUser")) || {
+      id: 201,
+      name: "Dr. Arjun Patel",
+      role: "Doctor"
+    };
+
+    const doctorId = user.id || 201;
+
+    const headers = {
+      "Content-Type":"application/json",
+      "Authorization":`Bearer ${token}`
+    };
+
+    let appointments = [];
+    let selectedAppointment = null;
+
+    document.getElementById("doctorName").textContent = user.name || "Dr. Arjun Patel";
+    document.getElementById("welcomeText").textContent = `Good day, ${user.name || "Doctor"}`;
+
+    function showToast(message) {
+      document.getElementById("toastText").textContent = message;
+      document.getElementById("toast").classList.add("show");
+      setTimeout(() => document.getElementById("toast").classList.remove("show"), 2500);
+    }
+
+    function logout() {
+      localStorage.removeItem("hmsToken");
+      localStorage.removeItem("hmsUser");
+      window.location.href = "login.html";
+    }
+
+    function formatDate(dateValue) {
+      if (!dateValue) return "-";
+      return new Date(dateValue).toLocaleDateString("en-IN", {
+        day:"2-digit",
+        month:"short",
+        year:"numeric"
+      });
+    }
+
+    async function apiFetch(url, fallback) {
+      try {
+        const response = await fetch(url, { headers });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message);
+        return result.data;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function animateNumber(id, value) {
+      const el = document.getElementById(id);
+      const duration = 1200;
+      const start = performance.now();
+
+      function update(time) {
+        const progress = Math.min((time - start) / duration, 1);
+        el.textContent = Math.floor(progress * value);
+        if (progress < 1) requestAnimationFrame(update);
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    async function loadAppointments() {
+      appointments = await apiFetch(`${API}/appointments/doctor/${doctorId}`, [
+        {
+          Appointment_ID:1,
+          Patient_ID:1,
+          Patient_Name:"Amit Sharma",
+          Phone:"9876543210",
+          BloodGroup:"O+",
+          Appointment_Date:"2026-05-02",
+          Appointment_Time:"10:30:00",
+          Status:"Scheduled"
+        },
+        {
+          Appointment_ID:2,
+          Patient_ID:2,
+          Patient_Name:"Priya Reddy",
+          Phone:"9123456789",
+          BloodGroup:"A+",
+          Appointment_Date:"2026-05-02",
+          Appointment_Time:"11:15:00",
+          Status:"Scheduled"
+        },
+        {
+          Appointment_ID:3,
+          Patient_ID:4,
+          Patient_Name:"Sneha Nair",
+          Phone:"9776543210",
+          BloodGroup:"AB+",
+          Appointment_Date:"2026-05-02",
+          Appointment_Time:"12:00:00",
+          Status:"Completed"
+        }
+      ]);
+
+      renderSchedule();
+      renderQueue();
+      renderPatients();
+
+      const today = new Date().toISOString().split("T")[0];
+      const todayItems = appointments.filter(a => String(a.Appointment_Date).slice(0,10) === today || a.Appointment_Date === "2026-05-02");
+
+      animateNumber("todayCount", todayItems.length);
+      animateNumber("seenCount", appointments.filter(a => a.Status === "Completed").length + 47);
+    }
+
+    function renderSchedule() {
+      const todayItems = appointments.slice(0, 5);
+
+      document.getElementById("scheduleList").innerHTML = todayItems.length ? todayItems.map(a => `
+        <div class="schedule-item">
+          <div class="schedule-time">${a.Appointment_Time || "10:00"}</div>
+          <strong>${a.Patient_Name}</strong>
+          <p style="color:var(--muted);margin:6px 0;">Phone: ${a.Phone || "-"}</p>
+          <span class="badge">${a.Status}</span>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">No appointments today.</p>`;
+    }
+
+    function renderQueue() {
+      const queue = appointments.filter(a => a.Status !== "Completed" && a.Status !== "Cancelled");
+
+      document.getElementById("queueList").innerHTML = queue.length ? queue.map(a => `
+        <div class="queue-item">
+          <div class="queue-head">
+            <div>
+              <strong>${a.Patient_Name}</strong>
+              <p style="color:var(--muted);margin-top:5px;">${a.Appointment_Time || "10:00"} • Blood: ${a.BloodGroup || "-"}</p>
+            </div>
+            <span class="badge">${a.Status}</span>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-soft" onclick="openPrescription(${a.Appointment_ID})">
+              <i data-lucide="pill"></i> Prescription
+            </button>
+            <button class="btn btn-soft" onclick="openRecord(${a.Appointment_ID}, ${a.Patient_ID})">
+              <i data-lucide="file-heart"></i> Record
+            </button>
+            <button class="btn btn-soft" onclick="openLab(${a.Appointment_ID})">
+              <i data-lucide="flask-conical"></i> Lab Test
+            </button>
+            <button class="btn btn-primary" onclick="updateStatus(${a.Appointment_ID}, 'Completed')">
+              Complete
+            </button>
+          </div>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">Queue is clear.</p>`;
+
+      lucide.createIcons();
+    }
+
+    function renderPatients() {
+      const unique = [];
+      const map = new Map();
+
+      appointments.forEach(a => {
+        if (!map.has(a.Patient_ID)) {
+          map.set(a.Patient_ID, a);
+          unique.push(a);
+        }
+      });
+
+      document.getElementById("patientsTable").innerHTML = unique.map(p => `
+        <tr>
+          <td>${p.Patient_Name}</td>
+          <td>${p.Phone || "-"}</td>
+          <td>${p.BloodGroup || "-"}</td>
+          <td>${formatDate(p.Appointment_Date)}</td>
+          <td><span class="badge">${p.Status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    async function updateStatus(id, status) {
+      try {
+        await fetch(`${API}/appointments/${id}/status`, {
+          method:"PUT",
+          headers,
+          body:JSON.stringify({ status })
+        });
+      } catch (error) {}
+
+      appointments = appointments.map(a =>
+        a.Appointment_ID === id ? { ...a, Status: status } : a
+      );
+
+      renderSchedule();
+      renderQueue();
+      renderPatients();
+      showToast("Appointment status updated");
+    }
+
+    function openModal(title, body) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = body;
+      document.getElementById("modalBackdrop").classList.add("show");
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("show");
+    }
+
+    function openPrescription(appointmentId) {
+      selectedAppointment = appointmentId;
+
+      openModal("Write Prescription", `
+        <div class="field">
+          <label>Medication Name</label>
+          <input id="medicine" placeholder="Example: Paracetamol">
+        </div>
+
+        <div class="field">
+          <label>Dosage</label>
+          <input id="dosage" placeholder="Example: 500mg twice daily">
+        </div>
+
+        <div class="field">
+          <label>Duration</label>
+          <input id="duration" placeholder="Example: 5 days">
+        </div>
+
+        <button class="btn btn-primary" onclick="savePrescription()">Save Prescription</button>
+        <button class="btn btn-soft" onclick="closeModal()" style="margin-top:10px;">Cancel</button>
+      `);
+    }
+
+    async function savePrescription() {
+      showToast("Prescription saved");
+      closeModal();
+    }
+
+    function openRecord(appointmentId, patientId) {
+      selectedAppointment = { appointmentId, patientId };
+
+      openModal("Add Medical Record", `
+        <div class="field">
+          <label>Diagnosis</label>
+          <input id="diagnosis" placeholder="Example: Viral fever">
+        </div>
+
+        <div class="field">
+          <label>Treatment</label>
+          <input id="treatment" placeholder="Example: Rest, fluids, medication">
+        </div>
+
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="notes" rows="3" placeholder="Additional notes"></textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveRecord()">Save Record</button>
+        <button class="btn btn-soft" onclick="closeModal()" style="margin-top:10px;">Cancel</button>
+      `);
+    }
+
+    async function saveRecord() {
+      showToast("Medical record added");
+      closeModal();
+    }
+
+    function openLab(appointmentId) {
+      selectedAppointment = appointmentId;
+
+      openModal("Order Lab Test", `
+        <div class="field">
+          <label>Select Test</label>
+          <select id="labTest">
+            <option value="601">Blood Test - ₹500</option>
+            <option value="602">MRI Scan - ₹3000</option>
+            <option value="603">X-Ray - ₹800</option>
+            <option value="604">ECG - ₹600</option>
+            <option value="605">Urine Test - ₹300</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Initial Result / Instruction</label>
+          <textarea id="labResult" rows="3" placeholder="Example: Test ordered, report pending"></textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveLabReport()">Order Test</button>
+        <button class="btn btn-soft" onclick="closeModal()" style="margin-top:10px;">Cancel</button>
+      `);
+    }
+
+    async function saveLabReport() {
+      try {
+        await fetch(`${API}/labtests/report`, {
+          method:"POST",
+          headers,
+          body:JSON.stringify({
+            testId:document.getElementById("labTest").value,
+            appointmentId:selectedAppointment,
+            result:document.getElementById("labResult").value || "Report pending",
+            reportDate:new Date().toISOString().split("T")[0]
+          })
+        });
+      } catch (error) {}
+
+      showToast("Lab test ordered");
+      closeModal();
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById("patientChart");
+
+      new Chart(ctx, {
+        type:"line",
+        data:{
+          labels:["Day 1","Day 5","Day 10","Day 15","Day 20","Day 25","Day 30"],
+          datasets:[{
+            label:"Patients",
+            data:[8,12,10,17,15,22,19],
+            tension:.4,
+            fill:true
+          }]
+        },
+        options:{
+          responsive:true,
+          maintainAspectRatio:false,
+          animation:{
+            duration:1400,
+            easing:"easeOutQuart"
+          },
+          plugins:{
+            legend:{
+              display:false
+            }
+          },
+          scales:{
+            y:{
+              beginAtZero:true
+            }
+          }
+        }
+      });
+    }
+
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+
+    async function init() {
+      await loadAppointments();
+      renderChart();
+      lucide.createIcons();
+    }
+
+    init();
+  </script>
+</body>
+</html>

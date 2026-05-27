@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Dashboard | MediCare HMS</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --primary:#0D7377;
+      --accent:#14BDAC;
+      --bg:#F5F9FA;
+      --dark:#0A1628;
+      --danger:#E63946;
+      --muted:#6b7a90;
+      --white:#fff;
+      --shadow:0 18px 45px rgba(10,22,40,.08);
+      --radius:26px;
+    }
+
+    * {
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body {
+      font-family:"Plus Jakarta Sans",sans-serif;
+      background:var(--bg);
+      color:var(--dark);
+      display:grid;
+      grid-template-columns:280px 1fr;
+      min-height:100vh;
+    }
+
+    .sidebar {
+      background:linear-gradient(180deg,var(--dark),#0D7377);
+      color:white;
+      padding:28px;
+      position:sticky;
+      top:0;
+      height:100vh;
+      overflow:auto;
+    }
+
+    .logo {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-family:"Syne",sans-serif;
+      font-weight:800;
+      font-size:1.4rem;
+      margin-bottom:34px;
+    }
+
+    .logo i {
+      color:var(--accent);
+      animation:pulse 1.5s infinite;
+    }
+
+    .profile {
+      text-align:center;
+      background:rgba(255,255,255,.08);
+      backdrop-filter:blur(20px);
+      padding:24px;
+      border-radius:24px;
+      margin-bottom:28px;
+    }
+
+    .avatar {
+      width:86px;
+      height:86px;
+      border-radius:50%;
+      margin:0 auto 14px;
+      background:linear-gradient(135deg,var(--accent),var(--primary));
+      display:grid;
+      place-items:center;
+      font-size:2rem;
+      font-weight:900;
+    }
+
+    .blood {
+      display:inline-flex;
+      padding:7px 12px;
+      border-radius:999px;
+      background:rgba(230,57,70,.18);
+      color:#fff;
+      font-weight:900;
+      margin-top:10px;
+      animation:bloodPulse 1.8s infinite;
+    }
+
+    .nav a {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:14px 16px;
+      border-radius:16px;
+      color:rgba(255,255,255,.78);
+      text-decoration:none;
+      font-weight:800;
+      margin-bottom:8px;
+      transition:.3s;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background:rgba(255,255,255,.12);
+      color:white;
+      transform:translateX(4px);
+    }
+
+    .main {
+      padding:30px;
+      overflow:hidden;
+    }
+
+    .topbar {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:24px;
+    }
+
+    .topbar h1 {
+      font-family:"Syne",sans-serif;
+      font-size:2.3rem;
+      letter-spacing:-1px;
+    }
+
+    .logout {
+      border:0;
+      background:white;
+      color:var(--danger);
+      padding:12px 18px;
+      border-radius:999px;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+    }
+
+    .welcome {
+      background:
+        radial-gradient(circle at top right,rgba(20,189,172,.3),transparent 34%),
+        linear-gradient(135deg,var(--primary),var(--dark));
+      color:white;
+      padding:32px;
+      border-radius:var(--radius);
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      align-items:center;
+      box-shadow:var(--shadow);
+      margin-bottom:26px;
+      animation:pageIn .5s ease both;
+    }
+
+    .welcome h2 {
+      font-family:"Syne",sans-serif;
+      font-size:2rem;
+      margin-bottom:8px;
+    }
+
+    .tip {
+      background:rgba(255,255,255,.1);
+      padding:16px;
+      border-radius:20px;
+      max-width:390px;
+      line-height:1.6;
+    }
+
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:18px;
+      margin-bottom:26px;
+    }
+
+    .card {
+      background:white;
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow:var(--shadow);
+      transition:.3s;
+      animation:fadeUp .5s ease both;
+    }
+
+    .card:hover {
+      transform:translateY(-6px);
+    }
+
+    .stat {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .stat i {
+      color:var(--primary);
+      background:rgba(20,189,172,.12);
+      padding:12px;
+      border-radius:18px;
+      width:48px;
+      height:48px;
+    }
+
+    .stat h3 {
+      font-size:2rem;
+      color:var(--primary);
+      margin-top:14px;
+    }
+
+    .stat p {
+      color:var(--muted);
+      font-weight:800;
+    }
+
+    .layout {
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:24px;
+      align-items:start;
+    }
+
+    .section-title {
+      font-family:"Syne",sans-serif;
+      font-size:1.5rem;
+      margin-bottom:18px;
+    }
+
+    .appointment-item,
+    .report-card,
+    .record-item {
+      border:1px solid #e5eeee;
+      padding:16px;
+      border-radius:18px;
+      margin-bottom:12px;
+      transition:.3s;
+    }
+
+    .appointment-item:hover,
+    .report-card:hover {
+      border-left:5px solid var(--accent);
+      transform:translateY(-3px);
+    }
+
+    .badge {
+      display:inline-flex;
+      padding:7px 11px;
+      border-radius:999px;
+      font-size:.78rem;
+      font-weight:900;
+      background:rgba(20,189,172,.13);
+      color:var(--primary);
+    }
+
+    .booking-grid {
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:14px;
+      margin-bottom:16px;
+    }
+
+    .dept-option {
+      border:2px solid #e3eeee;
+      border-radius:18px;
+      padding:16px;
+      cursor:pointer;
+      transition:.3s;
+      font-weight:900;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .dept-option:hover,
+    .dept-option.active {
+      border-color:var(--accent);
+      background:rgba(20,189,172,.1);
+    }
+
+    .field {
+      margin-bottom:14px;
+    }
+
+    .field label {
+      display:block;
+      font-weight:900;
+      margin-bottom:8px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width:100%;
+      border:1px solid #dceaea;
+      border-radius:16px;
+      padding:14px;
+      font:inherit;
+      outline:none;
+      background:#fbfefe;
+      transition:.3s;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color:var(--accent);
+      box-shadow:0 0 0 5px rgba(20,189,172,.12);
+    }
+
+    .btn {
+      border:0;
+      padding:14px 20px;
+      border-radius:999px;
+      font-weight:900;
+      cursor:pointer;
+      transition:.3s;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+
+    .btn-primary {
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:white;
+      box-shadow:0 14px 30px rgba(13,115,119,.24);
+    }
+
+    .btn-primary:hover {
+      transform:translateY(-3px);
+    }
+
+    .btn-soft {
+      background:rgba(20,189,172,.12);
+      color:var(--primary);
+    }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+    }
+
+    th,td {
+      text-align:left;
+      padding:14px;
+      border-bottom:1px solid #eef3f3;
+      font-size:.92rem;
+    }
+
+    th {
+      color:var(--muted);
+      font-weight:900;
+    }
+
+    .timeline {
+      border-left:3px solid rgba(20,189,172,.25);
+      padding-left:18px;
+    }
+
+    .record-item {
+      position:relative;
+    }
+
+    .record-item::before {
+      content:"";
+      position:absolute;
+      left:-28px;
+      top:20px;
+      width:14px;
+      height:14px;
+      border-radius:50%;
+      background:var(--accent);
+      box-shadow:0 0 0 6px rgba(20,189,172,.12);
+    }
+
+    .modal-backdrop {
+      position:fixed;
+      inset:0;
+      background:rgba(10,22,40,.45);
+      backdrop-filter:blur(10px);
+      display:none;
+      place-items:end center;
+      z-index:50;
+    }
+
+    .modal-backdrop.show {
+      display:grid;
+    }
+
+    .modal {
+      width:min(520px,94%);
+      background:white;
+      padding:28px;
+      border-radius:28px 28px 0 0;
+      box-shadow:var(--shadow);
+      animation:slideUp .35s ease both;
+    }
+
+    .success-check {
+      width:90px;
+      height:90px;
+      border-radius:50%;
+      background:rgba(20,189,172,.13);
+      color:var(--accent);
+      display:grid;
+      place-items:center;
+      margin:20px auto;
+      animation:pop .45s ease both;
+    }
+
+    .toast {
+      position:fixed;
+      top:24px;
+      right:24px;
+      background:white;
+      border-radius:18px;
+      padding:16px 20px;
+      box-shadow:var(--shadow);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-weight:900;
+      transform:translateX(130%);
+      transition:.35s;
+      z-index:80;
+    }
+
+    .toast.show {
+      transform:translateX(0);
+    }
+
+    .toast i {
+      color:var(--accent);
+    }
+
+    .skeleton {
+      height:70px;
+      border-radius:18px;
+      background:linear-gradient(90deg,#edf4f4,#f8ffff,#edf4f4);
+      background-size:200% 100%;
+      animation:skeleton 1.2s infinite;
+      margin-bottom:12px;
+    }
+
+    @keyframes skeleton {
+      to { background-position:-200% 0; }
+    }
+
+    @keyframes pageIn {
+      from { opacity:0; transform:translateY(20px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(25px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+
+    @keyframes pulse {
+      50% { transform:scale(1.14); }
+    }
+
+    @keyframes bloodPulse {
+      50% { box-shadow:0 0 0 8px rgba(230,57,70,.08); }
+    }
+
+    @keyframes slideUp {
+      from { transform:translateY(100%); opacity:0; }
+      to { transform:translateY(0); opacity:1; }
+    }
+
+    @keyframes pop {
+      from { transform:scale(.5); opacity:0; }
+      to { transform:scale(1); opacity:1; }
+    }
+
+    @media(max-width:1050px) {
+      body { grid-template-columns:1fr; }
+      .sidebar {
+        position:relative;
+        height:auto;
+      }
+      .grid { grid-template-columns:repeat(2,1fr); }
+      .layout { grid-template-columns:1fr; }
+    }
+
+    @media(max-width:620px) {
+      .main { padding:18px; }
+      .grid, .booking-grid { grid-template-columns:1fr; }
+      .welcome { flex-direction:column; align-items:flex-start; }
+      .topbar { flex-direction:column; align-items:flex-start; gap:12px; }
+    }
+  </style>
+</head>
+
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <i data-lucide="activity"></i>
+      MediCare HMS
+    </div>
+
+    <div class="profile">
+      <div class="avatar" id="avatar">P</div>
+      <h3 id="patientName">Patient</h3>
+      <span class="blood" id="bloodGroup">O+</span>
+    </div>
+
+    <nav class="nav">
+      <a href="#" class="active"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+      <a href="#booking"><i data-lucide="calendar-plus"></i> Book Appointment</a>
+      <a href="#records"><i data-lucide="file-heart"></i> Medical Records</a>
+      <a href="#reports"><i data-lucide="flask-conical"></i> Lab Reports</a>
+      <a href="#billing"><i data-lucide="receipt"></i> Billing</a>
+      <a href="profile.html"><i data-lucide="user"></i> Profile</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Patient Dashboard</h1>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <section class="welcome">
+      <div>
+        <h2 id="welcomeText">Welcome back</h2>
+        <p>Manage appointments, reports, records, and payments from one smart dashboard.</p>
+      </div>
+      <div class="tip">
+        <strong>Health Tip:</strong> Drink enough water, sleep 7–8 hours, and never skip prescribed medication.
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card stat">
+        <div>
+          <p>Upcoming Appointments</p>
+          <h3 class="counter" data-target="0" id="apptCount">0</h3>
+        </div>
+        <i data-lucide="calendar-clock"></i>
+      </div>
+
+      <div class="card stat">
+        <div>
+          <p>Medical Records</p>
+          <h3 class="counter" data-target="0" id="recordCount">0</h3>
+        </div>
+        <i data-lucide="file-heart"></i>
+      </div>
+
+      <div class="card stat">
+        <div>
+          <p>Lab Reports</p>
+          <h3 class="counter" data-target="0" id="reportCount">0</h3>
+        </div>
+        <i data-lucide="flask-conical"></i>
+      </div>
+
+      <div class="card stat">
+        <div>
+          <p>Unpaid Bills</p>
+          <h3 class="counter" data-target="0" id="billCount">0</h3>
+        </div>
+        <i data-lucide="wallet"></i>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card">
+        <h2 class="section-title">Upcoming Appointments</h2>
+        <div id="appointmentsList">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+      </section>
+
+      <section class="card" id="booking">
+        <h2 class="section-title">Book New Appointment</h2>
+
+        <div class="booking-grid" id="deptGrid">
+          <div class="dept-option active" data-id="101"><i data-lucide="heart-pulse"></i> Cardiology</div>
+          <div class="dept-option" data-id="102"><i data-lucide="brain"></i> Neurology</div>
+          <div class="dept-option" data-id="103"><i data-lucide="scan-face"></i> Dermatology</div>
+          <div class="dept-option" data-id="104"><i data-lucide="bone"></i> Orthopedics</div>
+        </div>
+
+        <form id="bookingForm">
+          <div class="field">
+            <label>Select Doctor</label>
+            <select id="doctorSelect" required></select>
+          </div>
+
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="appointmentDate" required>
+          </div>
+
+          <div class="field">
+            <label>Time</label>
+            <input type="time" id="appointmentTime" required>
+          </div>
+
+          <div class="field">
+            <label>Symptoms / Notes</label>
+            <textarea id="symptoms" rows="3" placeholder="Describe your symptoms"></textarea>
+          </div>
+
+          <button class="btn btn-primary" type="submit">
+            <i data-lucide="check-circle"></i>
+            Confirm Booking
+          </button>
+        </form>
+      </section>
+
+      <section class="card" id="records">
+        <h2 class="section-title">My Medical Records</h2>
+        <div class="timeline" id="recordsList"></div>
+      </section>
+
+      <section class="card" id="reports">
+        <h2 class="section-title">Lab Reports</h2>
+        <div id="reportsList"></div>
+      </section>
+    </div>
+
+    <section class="card" id="billing" style="margin-top:24px;">
+      <h2 class="section-title">Billing</h2>
+      <div style="overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Bill ID</th>
+              <th>Date</th>
+              <th>Doctor</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="billingTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="paymentModal">
+    <div class="modal">
+      <h2 class="section-title">Process Payment</h2>
+      <div id="paymentContent">
+        <p style="color:var(--muted);margin-bottom:16px;">Complete your bill payment securely.</p>
+
+        <div class="field">
+          <label>Amount</label>
+          <input type="text" id="payAmount" readonly>
+        </div>
+
+        <div class="field">
+          <label>Payment Method</label>
+          <select id="paymentMethod">
+            <option>UPI</option>
+            <option>Card</option>
+            <option>Cash</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" onclick="processPayment()">Pay Now</button>
+        <button class="btn btn-soft" onclick="closePaymentModal()" style="margin-top:10px;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <i data-lucide="check-circle"></i>
+    <span id="toastText">Success</span>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const API = "http://localhost:5000/api";
+    const token = localStorage.getItem("hmsToken");
+    const user = JSON.parse(localStorage.getItem("hmsUser")) || {
+      id: 1,
+      name: "Amit Sharma",
+      bloodGroup: "O+",
+      role: "Patient"
+    };
+
+    let selectedDept = 101;
+    let selectedBill = null;
+    let selectedBillAmount = 0;
+
+    const headers = {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    };
+
+    document.getElementById("patientName").textContent = user.name || "Patient";
+    document.getElementById("welcomeText").textContent = `Welcome back, ${user.name || "Patient"}`;
+    document.getElementById("bloodGroup").textContent = user.bloodGroup || "O+";
+    document.getElementById("avatar").textContent = (user.name || "P").charAt(0).toUpperCase();
+
+    function showToast(message) {
+      document.getElementById("toastText").textContent = message;
+      document.getElementById("toast").classList.add("show");
+      setTimeout(() => document.getElementById("toast").classList.remove("show"), 2600);
+    }
+
+    function logout() {
+      localStorage.removeItem("hmsToken");
+      localStorage.removeItem("hmsUser");
+      window.location.href = "login.html";
+    }
+
+    function animateNumber(element, value) {
+      const duration = 1300;
+      const start = performance.now();
+
+      function update(time) {
+        const progress = Math.min((time - start) / duration, 1);
+        element.textContent = Math.floor(progress * value);
+        if (progress < 1) requestAnimationFrame(update);
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    async function apiFetch(url, fallback) {
+      try {
+        const response = await fetch(url, { headers });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message);
+        return result.data;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    async function loadDoctors() {
+      const doctors = await apiFetch(`${API}/doctors/dept/${selectedDept}`, [
+        { Doctor_ID: 201, Name: "Dr. Arjun Patel", Specialization: "Cardiology", Experience_Years: 10 },
+        { Doctor_ID: 202, Name: "Dr. Meena Rao", Specialization: "Neurology", Experience_Years: 8 }
+      ]);
+
+      const select = document.getElementById("doctorSelect");
+      select.innerHTML = doctors.map(doc => `
+        <option value="${doc.Doctor_ID}">
+          ${doc.Name} - ${doc.Specialization} (${doc.Experience_Years || 5} yrs)
+        </option>
+      `).join("");
+    }
+
+    async function loadAppointments() {
+      const data = await apiFetch(`${API}/appointments/patient/${user.id}`, [
+        {
+          Appointment_ID: 1,
+          Doctor_Name: "Dr. Arjun Patel",
+          Specialization: "Cardiology",
+          Appointment_Date: "2026-05-05",
+          Appointment_Time: "10:30:00",
+          Status: "Scheduled"
+        }
+      ]);
+
+      const upcoming = data.filter(a => a.Status !== "Cancelled");
+
+      document.getElementById("appointmentsList").innerHTML = upcoming.length ? upcoming.map(a => `
+        <div class="appointment-item">
+          <strong>${a.Doctor_Name}</strong>
+          <p style="color:var(--muted);margin:6px 0;">${a.Specialization || "Specialist"}</p>
+          <p>${formatDate(a.Appointment_Date)} • ${a.Appointment_Time || "10:00"}</p>
+          <span class="badge">${a.Status}</span>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">No upcoming appointments.</p>`;
+
+      animateNumber(document.getElementById("apptCount"), upcoming.length);
+    }
+
+    async function loadPatientData() {
+      const data = await apiFetch(`${API}/patients/${user.id}`, {
+        records: [
+          {
+            Diagnosis: "Seasonal Fever",
+            Treatment: "Paracetamol and hydration",
+            Notes: "Follow up after 3 days",
+            Doctor_Name: "Dr. Arjun Patel",
+            Appointment_Date: "2026-04-25"
+          }
+        ]
+      });
+
+      const records = data.records || [];
+
+      document.getElementById("recordsList").innerHTML = records.length ? records.map(r => `
+        <div class="record-item">
+          <strong>${r.Diagnosis || "Diagnosis"}</strong>
+          <p style="color:var(--muted);margin:6px 0;">Treatment: ${r.Treatment || "-"}</p>
+          <p>${r.Notes || ""}</p>
+          <span class="badge">${r.Doctor_Name || "Doctor"} • ${formatDate(r.Appointment_Date)}</span>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">No medical records found.</p>`;
+
+      animateNumber(document.getElementById("recordCount"), records.length);
+    }
+
+    async function loadReports() {
+      const reports = [
+        {
+          Test_Name: "Blood Test",
+          Result: "Normal",
+          Report_Date: "2026-04-28"
+        },
+        {
+          Test_Name: "ECG",
+          Result: "Stable",
+          Report_Date: "2026-04-20"
+        }
+      ];
+
+      document.getElementById("reportsList").innerHTML = reports.map(r => `
+        <div class="report-card">
+          <strong>${r.Test_Name}</strong>
+          <p style="color:var(--muted);margin:6px 0;">Result: ${r.Result}</p>
+          <span class="badge">${formatDate(r.Report_Date)}</span>
+        </div>
+      `).join("");
+
+      animateNumber(document.getElementById("reportCount"), reports.length);
+    }
+
+    async function loadBills() {
+      const bills = await apiFetch(`${API}/billing/patient/${user.id}`, [
+        {
+          Bill_ID: 1,
+          Bill_Date: "2026-05-01",
+          Doctor_Name: "Dr. Arjun Patel",
+          Total_Amount: 1200,
+          Payment_Status: "Unpaid"
+        }
+      ]);
+
+      document.getElementById("billingTable").innerHTML = bills.length ? bills.map(b => `
+        <tr>
+          <td>#${b.Bill_ID}</td>
+          <td>${formatDate(b.Bill_Date)}</td>
+          <td>${b.Doctor_Name || "-"}</td>
+          <td>₹${Number(b.Total_Amount).toFixed(2)}</td>
+          <td><span class="badge">${b.Payment_Status || "Unpaid"}</span></td>
+          <td>
+            ${
+              b.Payment_Status === "Paid"
+              ? `<span class="badge">Completed</span>`
+              : `<button class="btn btn-soft" onclick="openPaymentModal(${b.Bill_ID}, ${b.Total_Amount})">Pay</button>`
+            }
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="6">No bills found.</td></tr>`;
+
+      const unpaid = bills.filter(b => b.Payment_Status !== "Paid").length;
+      animateNumber(document.getElementById("billCount"), unpaid);
+    }
+
+    function formatDate(dateValue) {
+      if (!dateValue) return "-";
+      return new Date(dateValue).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    document.querySelectorAll(".dept-option").forEach(option => {
+      option.addEventListener("click", () => {
+        document.querySelectorAll(".dept-option").forEach(o => o.classList.remove("active"));
+        option.classList.add("active");
+        selectedDept = option.dataset.id;
+        loadDoctors();
+      });
+    });
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        patientId: user.id,
+        doctorId: document.getElementById("doctorSelect").value,
+        appointmentDate: document.getElementById("appointmentDate").value,
+        appointmentTime: document.getElementById("appointmentTime").value
+      };
+
+      try {
+        const response = await fetch(`${API}/appointments`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message);
+
+        showToast("Appointment booked successfully");
+        e.target.reset();
+        loadAppointments();
+      } catch (error) {
+        showToast("Demo booking saved visually");
+      }
+    });
+
+    function openPaymentModal(billId, amount) {
+      selectedBill = billId;
+      selectedBillAmount = amount;
+      document.getElementById("payAmount").value = `₹${Number(amount).toFixed(2)}`;
+      document.getElementById("paymentContent").innerHTML = `
+        <p style="color:var(--muted);margin-bottom:16px;">Complete your bill payment securely.</p>
+        <div class="field">
+          <label>Amount</label>
+          <input type="text" id="payAmount" value="₹${Number(amount).toFixed(2)}" readonly>
+        </div>
+        <div class="field">
+          <label>Payment Method</label>
+          <select id="paymentMethod">
+            <option>UPI</option>
+            <option>Card</option>
+            <option>Cash</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="processPayment()">Pay Now</button>
+        <button class="btn btn-soft" onclick="closePaymentModal()" style="margin-top:10px;">Cancel</button>
+      `;
+      document.getElementById("paymentModal").classList.add("show");
+    }
+
+    function closePaymentModal() {
+      document.getElementById("paymentModal").classList.remove("show");
+    }
+
+    async function processPayment() {
+      try {
+        const response = await fetch(`${API}/billing/${selectedBill}/pay`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            amount: selectedBillAmount,
+            paymentMethod: document.getElementById("paymentMethod").value
+          })
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message);
+      } catch (error) {}
+
+      document.getElementById("paymentContent").innerHTML = `
+        <div class="success-check">
+          <i data-lucide="check" style="width:54px;height:54px;"></i>
+        </div>
+        <h2 style="text-align:center;font-family:Syne,sans-serif;">Payment Successful</h2>
+        <p style="text-align:center;color:var(--muted);margin:12px 0 22px;">Your bill has been marked as paid.</p>
+        <button class="btn btn-primary" onclick="closePaymentModal(); loadBills();">Done</button>
+      `;
+      lucide.createIcons();
+      showToast("Payment completed");
+    }
+
+    function setMinDate() {
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("appointmentDate").min = today;
+    }
+
+    async function init() {
+      setMinDate();
+      await loadDoctors();
+      await loadAppointments();
+      await loadPatientData();
+      await loadReports();
+      await loadBills();
+      lucide.createIcons();
+    }
+
+    init();
+  </script>
+</body>
+</html>

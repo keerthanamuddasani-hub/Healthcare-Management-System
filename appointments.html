@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment | MediCare HMS</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root{
+      --primary:#0D7377;
+      --accent:#14BDAC;
+      --bg:#F5F9FA;
+      --dark:#0A1628;
+      --danger:#E63946;
+      --muted:#6b7a90;
+      --white:#fff;
+      --shadow:0 18px 45px rgba(10,22,40,.08);
+      --radius:26px;
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box}
+
+    body{
+      font-family:"Plus Jakarta Sans",sans-serif;
+      background:var(--bg);
+      color:var(--dark);
+      min-height:100vh;
+    }
+
+    .nav{
+      position:sticky;
+      top:0;
+      z-index:30;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(20px);
+      box-shadow:0 10px 30px rgba(10,22,40,.06);
+      padding:18px 7%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:var(--primary);
+      font-family:"Syne",sans-serif;
+      font-size:1.45rem;
+      font-weight:800;
+      text-decoration:none;
+    }
+
+    .logo i{color:var(--accent);animation:pulse 1.5s infinite}
+
+    .btn{
+      border:0;
+      border-radius:999px;
+      padding:13px 18px;
+      font-weight:900;
+      cursor:pointer;
+      transition:.3s;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      text-decoration:none;
+    }
+
+    .btn-primary{
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:white;
+      box-shadow:0 14px 30px rgba(13,115,119,.22);
+    }
+
+    .btn-soft{
+      background:rgba(20,189,172,.12);
+      color:var(--primary);
+    }
+
+    .btn:hover{transform:translateY(-3px)}
+
+    .hero{
+      padding:70px 7% 40px;
+      background:
+        radial-gradient(circle at top left,rgba(20,189,172,.24),transparent 35%),
+        linear-gradient(135deg,#f8ffff,#eef9f8);
+    }
+
+    .hero h1{
+      font-family:"Syne",sans-serif;
+      font-size:clamp(2.5rem,6vw,5rem);
+      letter-spacing:-2px;
+      margin-bottom:14px;
+    }
+
+    .hero h1 span{color:var(--primary)}
+
+    .hero p{
+      color:var(--muted);
+      max-width:760px;
+      line-height:1.8;
+      font-size:1.05rem;
+    }
+
+    .filters{
+      margin:30px 7%;
+      background:white;
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:var(--shadow);
+      display:grid;
+      grid-template-columns:1.4fr 1fr 1fr 1fr;
+      gap:14px;
+      animation:fadeUp .5s ease both;
+    }
+
+    .field{
+      position:relative;
+    }
+
+    .field input,.field select{
+      width:100%;
+      border:1px solid #dceaea;
+      border-radius:18px;
+      padding:15px 16px;
+      font:inherit;
+      font-weight:700;
+      outline:none;
+      background:#fbfefe;
+      transition:.3s;
+    }
+
+    .field input:focus,.field select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 5px rgba(20,189,172,.12);
+    }
+
+    .doctors{
+      padding:10px 7% 80px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:24px;
+    }
+
+    .doctor-card{
+      background:white;
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow:var(--shadow);
+      transition:.3s ease;
+      animation:fadeUp .55s ease both;
+      border:1px solid rgba(13,115,119,.06);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .doctor-card::before{
+      content:"";
+      position:absolute;
+      left:0;
+      top:0;
+      width:0;
+      height:100%;
+      background:var(--accent);
+      transition:.3s;
+    }
+
+    .doctor-card:hover{
+      transform:translateY(-6px);
+    }
+
+    .doctor-card:hover::before{width:6px}
+
+    .doctor-img{
+      height:170px;
+      border-radius:22px;
+      background:
+        linear-gradient(135deg,rgba(13,115,119,.18),rgba(20,189,172,.25)),
+        url("https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=800&q=80");
+      background-size:cover;
+      background-position:center;
+      margin-bottom:18px;
+    }
+
+    .doctor-card h3{
+      font-size:1.25rem;
+      margin-bottom:7px;
+    }
+
+    .muted{
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .badge{
+      display:inline-flex;
+      padding:7px 11px;
+      border-radius:999px;
+      font-size:.78rem;
+      font-weight:900;
+      background:rgba(20,189,172,.13);
+      color:var(--primary);
+      margin:10px 6px 14px 0;
+    }
+
+    .availability{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight:900;
+      color:var(--primary);
+      margin-bottom:14px;
+    }
+
+    .dot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:var(--accent);
+      animation:pulseDot 1.4s infinite;
+    }
+
+    .stars{
+      color:#f8b400;
+      margin-bottom:16px;
+      letter-spacing:2px;
+    }
+
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(10,22,40,.45);
+      backdrop-filter:blur(10px);
+      z-index:50;
+      display:none;
+      place-items:end center;
+    }
+
+    .modal-backdrop.show{display:grid}
+
+    .modal{
+      width:min(650px,95%);
+      background:white;
+      border-radius:28px 28px 0 0;
+      padding:28px;
+      box-shadow:var(--shadow);
+      animation:slideUp .35s ease both;
+    }
+
+    .modal-doctor{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      margin-bottom:20px;
+      padding:16px;
+      background:#f6fbfb;
+      border-radius:22px;
+    }
+
+    .mini-avatar{
+      width:70px;
+      height:70px;
+      border-radius:18px;
+      background:linear-gradient(135deg,var(--accent),var(--primary));
+      display:grid;
+      place-items:center;
+      color:white;
+      font-weight:900;
+      font-size:1.4rem;
+    }
+
+    .slots{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+      margin-bottom:16px;
+    }
+
+    .slot{
+      border:2px solid #dfecec;
+      border-radius:999px;
+      padding:12px;
+      text-align:center;
+      font-weight:900;
+      cursor:pointer;
+      transition:.3s;
+    }
+
+    .slot:hover,.slot.active{
+      border-color:var(--accent);
+      background:rgba(20,189,172,.12);
+      color:var(--primary);
+    }
+
+    textarea{
+      width:100%;
+      border:1px solid #dceaea;
+      border-radius:18px;
+      padding:14px;
+      font:inherit;
+      outline:none;
+      resize:vertical;
+      margin-bottom:16px;
+    }
+
+    textarea:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 5px rgba(20,189,172,.12);
+    }
+
+    .spinner{
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      border:3px solid rgba(255,255,255,.4);
+      border-top-color:white;
+      animation:spin .8s linear infinite;
+      display:none;
+    }
+
+    .loading .spinner{display:inline-block}
+
+    .toast{
+      position:fixed;
+      top:24px;
+      right:24px;
+      background:white;
+      border-radius:18px;
+      padding:16px 20px;
+      box-shadow:var(--shadow);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-weight:900;
+      transform:translateX(130%);
+      transition:.35s;
+      z-index:80;
+    }
+
+    .toast.show{transform:translateX(0)}
+    .toast i{color:var(--accent)}
+
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(25px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    @keyframes slideUp{
+      from{opacity:0;transform:translateY(100%)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    @keyframes pulse{50%{transform:scale(1.14)}}
+
+    @keyframes pulseDot{
+      0%{box-shadow:0 0 0 0 rgba(20,189,172,.6)}
+      70%{box-shadow:0 0 0 10px rgba(20,189,172,0)}
+      100%{box-shadow:0 0 0 0 rgba(20,189,172,0)}
+    }
+
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    @media(max-width:1000px){
+      .filters{grid-template-columns:1fr 1fr}
+      .doctors{grid-template-columns:1fr 1fr}
+    }
+
+    @media(max-width:640px){
+      .filters,.doctors{grid-template-columns:1fr}
+      .slots{grid-template-columns:1fr 1fr}
+      .hero,.filters,.doctors{margin-left:0;margin-right:0}
+      .hero{padding:50px 5% 30px}
+      .filters{margin:22px 5%}
+      .doctors{padding:10px 5% 70px}
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="nav">
+    <a href="index.html" class="logo">
+      <i data-lucide="activity"></i>
+      MediCare HMS
+    </a>
+
+    <a href="login.html" class="btn btn-soft">
+      <i data-lucide="log-in"></i>
+      Login
+    </a>
+  </nav>
+
+  <section class="hero">
+    <h1>Find the Right <span>Doctor</span></h1>
+    <p>
+      Search specialists, filter by department and experience, check availability,
+      and book your appointment instantly.
+    </p>
+  </section>
+
+  <section class="filters">
+    <div class="field">
+      <input type="text" id="searchInput" placeholder="Search doctor or specialization">
+    </div>
+
+    <div class="field">
+      <select id="deptFilter">
+        <option value="">All Departments</option>
+        <option value="Cardiology">Cardiology</option>
+        <option value="Neurology">Neurology</option>
+        <option value="Dermatology">Dermatology</option>
+        <option value="Orthopedics">Orthopedics</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <select id="expFilter">
+        <option value="">Any Experience</option>
+        <option value="5">5+ Years</option>
+        <option value="8">8+ Years</option>
+        <option value="10">10+ Years</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <select id="availabilityFilter">
+        <option value="">All Availability</option>
+        <option value="Available">Available</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="doctors" id="doctorGrid"></section>
+
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal">
+      <div class="modal-doctor">
+        <div class="mini-avatar" id="modalAvatar">D</div>
+        <div>
+          <h2 id="modalDoctorName">Doctor Name</h2>
+          <p class="muted" id="modalDoctorInfo">Specialization</p>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:16px;">
+        <input type="date" id="bookingDate">
+      </div>
+
+      <h3 style="margin-bottom:12px;">Available Time Slots</h3>
+      <div class="slots" id="slotGrid">
+        <div class="slot">09:30</div>
+        <div class="slot">10:30</div>
+        <div class="slot">11:30</div>
+        <div class="slot">14:00</div>
+        <div class="slot">15:00</div>
+        <div class="slot">16:30</div>
+        <div class="slot">17:30</div>
+        <div class="slot">18:00</div>
+      </div>
+
+      <textarea id="symptoms" rows="4" placeholder="Describe your symptoms or notes"></textarea>
+
+      <button class="btn btn-primary" id="confirmBtn" onclick="confirmBooking()">
+        <span class="spinner"></span>
+        Confirm Appointment
+      </button>
+
+      <button class="btn btn-soft" onclick="closeModal()" style="margin-left:8px;">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <i data-lucide="check-circle"></i>
+    <span id="toastText">Success</span>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const API = "http://localhost:5000/api";
+    const token = localStorage.getItem("hmsToken");
+    const user = JSON.parse(localStorage.getItem("hmsUser")) || { id: 1, name: "Amit Sharma" };
+
+    const headers = {
+      "Content-Type":"application/json",
+      "Authorization":`Bearer ${token}`
+    };
+
+    let doctors = [];
+    let selectedDoctor = null;
+    let selectedSlot = "";
+
+    const fallbackDoctors = [
+      {
+        Doctor_ID:201,
+        Name:"Dr. Arjun Patel",
+        Specialization:"Cardiology",
+        Experience_Years:10,
+        Dept_Name:"Cardiology",
+        availability:"Available",
+        rating:4.9
+      },
+      {
+        Doctor_ID:202,
+        Name:"Dr. Meena Rao",
+        Specialization:"Neurology",
+        Experience_Years:8,
+        Dept_Name:"Neurology",
+        availability:"Available",
+        rating:4.8
+      },
+      {
+        Doctor_ID:203,
+        Name:"Dr. Suresh Iyer",
+        Specialization:"Dermatology",
+        Experience_Years:5,
+        Dept_Name:"Dermatology",
+        availability:"Available",
+        rating:4.7
+      },
+      {
+        Doctor_ID:204,
+        Name:"Dr. Kavitha Menon",
+        Specialization:"Orthopedics",
+        Experience_Years:12,
+        Dept_Name:"Orthopedics",
+        availability:"Available",
+        rating:4.9
+      }
+    ];
+
+    async function loadDoctors(){
+      try{
+        const response = await fetch(`${API}/doctors`);
+        const result = await response.json();
+
+        if(!response.ok || !result.success){
+          throw new Error("Doctors unavailable");
+        }
+
+        doctors = result.data.map(d => ({
+          ...d,
+          availability:"Available",
+          rating:4.8
+        }));
+      }catch(error){
+        doctors = fallbackDoctors;
+      }
+
+      renderDoctors();
+    }
+
+    function renderDoctors(){
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const dept = document.getElementById("deptFilter").value;
+      const exp = Number(document.getElementById("expFilter").value || 0);
+      const availability = document.getElementById("availabilityFilter").value;
+
+      let filtered = doctors.filter(d => {
+        const matchesSearch =
+          d.Name.toLowerCase().includes(search) ||
+          d.Specialization.toLowerCase().includes(search);
+
+        const matchesDept = !dept || d.Dept_Name === dept || d.Specialization === dept;
+        const matchesExp = !exp || Number(d.Experience_Years || 0) >= exp;
+        const matchesAvailability = !availability || d.availability === availability;
+
+        return matchesSearch && matchesDept && matchesExp && matchesAvailability;
+      });
+
+      const grid = document.getElementById("doctorGrid");
+
+      if(!filtered.length){
+        grid.innerHTML = `<div class="doctor-card"><h3>No doctors found</h3><p class="muted">Try changing filters.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((d,index) => `
+        <div class="doctor-card" style="animation-delay:${index * 80}ms">
+          <div class="doctor-img"></div>
+          <h3>${d.Name}</h3>
+          <p class="muted">${d.Specialization}</p>
+
+          <span class="badge">${d.Dept_Name || d.Specialization}</span>
+          <span class="badge">${d.Experience_Years || 5}+ Years</span>
+
+          <div class="availability">
+            <span class="dot"></span>
+            ${d.availability}
+          </div>
+
+          <div class="stars">★★★★★ <span style="color:var(--muted);font-weight:800;">${d.rating}</span></div>
+
+          <button class="btn btn-primary" onclick="openBooking(${d.Doctor_ID})">
+            <i data-lucide="calendar-plus"></i>
+            Book
+          </button>
+        </div>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    function openBooking(id){
+      selectedDoctor = doctors.find(d => d.Doctor_ID === id);
+      selectedSlot = "";
+
+      document.getElementById("modalDoctorName").textContent = selectedDoctor.Name;
+      document.getElementById("modalDoctorInfo").textContent =
+        `${selectedDoctor.Specialization} • ${selectedDoctor.Experience_Years || 5}+ years experience`;
+
+      document.getElementById("modalAvatar").textContent = selectedDoctor.Name.charAt(0);
+      document.getElementById("bookingModal").classList.add("show");
+
+      document.querySelectorAll(".slot").forEach(s => s.classList.remove("active"));
+      document.getElementById("symptoms").value = "";
+
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("bookingDate").value = today;
+      document.getElementById("bookingDate").min = today;
+    }
+
+    function closeModal(){
+      document.getElementById("bookingModal").classList.remove("show");
+    }
+
+    document.querySelectorAll(".slot").forEach(slot => {
+      slot.addEventListener("click", () => {
+        document.querySelectorAll(".slot").forEach(s => s.classList.remove("active"));
+        slot.classList.add("active");
+        selectedSlot = slot.textContent.trim();
+      });
+    });
+
+    async function confirmBooking(){
+      if(!selectedDoctor){
+        showToast("Select a doctor first");
+        return;
+      }
+
+      if(!selectedSlot){
+        showToast("Please select a time slot");
+        return;
+      }
+
+      const date = document.getElementById("bookingDate").value;
+
+      if(!date){
+        showToast("Please select date");
+        return;
+      }
+
+      const btn = document.getElementById("confirmBtn");
+      btn.classList.add("loading");
+
+      try{
+        const response = await fetch(`${API}/appointments`, {
+          method:"POST",
+          headers,
+          body:JSON.stringify({
+            patientId:user.id || 1,
+            doctorId:selectedDoctor.Doctor_ID,
+            appointmentDate:date,
+            appointmentTime:selectedSlot
+          })
+        });
+
+        const result = await response.json();
+
+        if(!response.ok || !result.success){
+          throw new Error(result.message || "Booking failed");
+        }
+
+        showToast("Appointment booked successfully");
+      }catch(error){
+        showToast("Appointment booked in demo mode");
+      }finally{
+        setTimeout(() => {
+          btn.classList.remove("loading");
+          closeModal();
+        }, 900);
+      }
+    }
+
+    function showToast(message){
+      document.getElementById("toastText").textContent = message;
+      document.getElementById("toast").classList.add("show");
+
+      setTimeout(() => {
+        document.getElementById("toast").classList.remove("show");
+      }, 2500);
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderDoctors);
+    document.getElementById("deptFilter").addEventListener("change", renderDoctors);
+    document.getElementById("expFilter").addEventListener("change", renderDoctors);
+    document.getElementById("availabilityFilter").addEventListener("change", renderDoctors);
+
+    document.getElementById("bookingModal").addEventListener("click", e => {
+      if(e.target.id === "bookingModal") closeModal();
+    });
+
+    loadDoctors();
+  </script>
+</body>
+</html>
